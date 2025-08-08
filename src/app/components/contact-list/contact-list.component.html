@@ -1,0 +1,56 @@
+<!-- src/app/components/contact-list/contact-list.component.html -->
+<div class="container my-4">
+  <h2 class="mb-4">My Contacts</h2>
+
+  <div class="mb-3">
+    <input
+      type="text"
+      class="form-control"
+      placeholder="Search by name or phone..."
+      name="search"
+      [(ngModel)]="searchQuery"
+      (ngModelChange)="onSearch($event)"
+    />
+  </div>
+
+  <button class="btn btn-primary mb-3" (click)="openForm()">Add New Contact</button>
+
+  <!-- Modal -->
+  <div
+    class="modal fade"
+    [class.show]="isFormOpen"
+    [style.display]="isFormOpen ? 'block' : 'none'"
+    tabindex="-1"
+  >
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ editingContact ? 'Edit Contact' : 'Add Contact' }}</h5>
+          <button type="button" class="btn-close" (click)="closeForm()"></button>
+        </div>
+        <div class="modal-body">
+          <app-contact-form
+            [editContact]="editingContact"
+            (save)="saveContact($event)"
+            (cancel)="closeForm()"
+          ></app-contact-form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="isFormOpen" class="modal-backdrop fade show"></div>
+
+  <div *ngIf="filteredContacts.length === 0" class="alert alert-warning">
+    No contacts found.
+  </div>
+
+  <div *ngFor="let contact of filteredContacts" class="card mb-3 p-3">
+    <h5>{{ contact.name }}</h5>
+    <p><strong>Phone:</strong> {{ contact.phone | phoneFormat }}</p>
+    <p><strong>Email:</strong> {{ contact.email }}</p>
+    <p><small>Date Added: {{ contact.dateAdded | dateFormat }}</small></p>
+    <button class="btn btn-sm btn-outline-primary me-2" (click)="startEdit(contact)">Edit</button>
+    <button class="btn btn-sm btn-outline-danger" (click)="deleteContact(contact.id)">Delete</button>
+  </div>
+</div>

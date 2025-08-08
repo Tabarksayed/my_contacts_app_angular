@@ -1,0 +1,8 @@
+<div class="card mb-2 p-3">
+  <h5>{{ contact.name }}</h5>
+  <p><strong>Phone:</strong> {{ contact.phone | phoneFormat }}</p>
+  <p><strong>Email:</strong> {{ contact.email }}</p>
+  <p><small>Date Added: {{ contact.dateAdded | dateFormat }}</small></p>
+  <button class="btn btn-sm btn-outline-primary me-2" (click)="onEdit()">Edit</button>
+  <button class="btn btn-sm btn-outline-danger" (click)="onDelete()">Delete</button>
+</div>
