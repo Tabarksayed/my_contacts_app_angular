@@ -1,6 +1,4 @@
-<!-- src/app/components/contact-list/contact-list.component.html -->
 <div class="container my-4">
-  <h2 class="mb-4">My Contacts</h2>
 
   <div class="mb-3">
     <input
@@ -45,12 +43,50 @@
     No contacts found.
   </div>
 
-  <div *ngFor="let contact of filteredContacts" class="card mb-3 p-3">
-    <h5>{{ contact.name }}</h5>
-    <p><strong>Phone:</strong> {{ contact.phone | phoneFormat }}</p>
-    <p><strong>Email:</strong> {{ contact.email }}</p>
-    <p><small>Date Added: {{ contact.dateAdded | dateFormat }}</small></p>
-    <button class="btn btn-sm btn-outline-primary me-2" (click)="startEdit(contact)">Edit</button>
-    <button class="btn btn-sm btn-outline-danger" (click)="deleteContact(contact.id)">Delete</button>
+  <div *ngFor="let contact of filteredContacts" class="card mb-3 p-3 d-flex align-items-center flex-wrap" style="gap: 15px;">
+    
+    <div class="contact-photo-wrapper position-relative" style="width: 100px; height: 100px; flex-shrink: 0;">
+      <ng-container *ngIf="contact.photoUrl; else defaultPhoto">
+        <img
+          [src]="contact.photoUrl"
+          alt="Contact Photo"
+          class="contact-photo rounded-circle"
+          style="width: 100px; height: 100px; object-fit: cover;"
+        />
+      </ng-container>
+      <ng-template #defaultPhoto>
+        <div
+          class="default-photo rounded-circle d-flex justify-content-center align-items-center"
+          style="width: 100px; height: 100px; background: #cbd5e1; color: #475569; font-size: 48px; user-select: none;"
+        >
+          <!-- أيقونة افتراضية -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-person-fill" viewBox="0 0 16 16">
+            <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1H3zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+          </svg>
+        </div>
+      </ng-template>
+      <button
+        type="button"
+        class="upload-photo-btn btn btn-sm btn-outline-primary"
+        (click)="triggerFileInput(contact)"
+        title="Upload Photo"
+        style="position: absolute; bottom: 0; right: 0; border-radius: 50%; width: 32px; height: 32px; padding: 0; font-size: 18px; line-height: 1;"
+      >📷</button>
+    </div>
+
+    <div class="flex-grow-1">
+      <h5>{{ contact.name }}</h5>
+      <p><strong>Phone:</strong> {{ contact.phone | phoneFormat }}</p>
+      <p><strong>Email:</strong> {{ contact.email }}</p>
+      <p><small>Date Added: {{ contact.dateAdded | dateFormat }}</small></p>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-sm btn-outline-primary me-2" (click)="startEdit(contact)">Edit</button>
+      <button class="btn btn-sm btn-outline-danger" (click)="deleteContact(contact.id)">Delete</button>
+    </div>
   </div>
+
+  <!-- Hidden file input -->
+  <input type="file" accept="image/*" #fileInput hidden (change)="onFileSelected($event)" />
 </div>

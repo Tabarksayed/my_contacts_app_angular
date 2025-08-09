@@ -1,7 +1,7 @@
-// src/app/app.module.ts
+
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { FormsModule } from '@angular/forms'; // << مهم جداً لنظام ngModel
+import { FormsModule } from '@angular/forms'; 
 
 import { AppComponent } from './app.component';
 import { ContactListComponent } from './components/contact-list/contact-list.component';
@@ -24,7 +24,7 @@ import { DateFormatPipe } from './pipes/date-format.pipe';
   ],
   imports: [
     BrowserModule,
-    FormsModule // << لازم هنا
+    FormsModule 
   ],
   providers: [],
   bootstrap: [AppComponent]

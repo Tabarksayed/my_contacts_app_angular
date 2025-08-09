@@ -10,8 +10,8 @@
       #nameRef="ngModel"
       [class.is-invalid]="f.submitted && nameRef.invalid"
     />
-    <div *ngIf="f.submitted && nameRef.invalid" class="invalid-feedback">
-      Name is required.
+    <div *ngIf="f.submitted && nameRef.errors" class="invalid-feedback">
+      <div *ngIf="nameRef.errors['required']">Name is required.</div>
     </div>
   </div>
 
@@ -24,11 +24,17 @@
       [(ngModel)]="model.phone"
       required
       pattern="^[0-9 ]+$"
+      minlength="11"
+      maxlength="11"
       #phoneRef="ngModel"
       [class.is-invalid]="f.submitted && phoneRef.invalid"
     />
-    <div *ngIf="f.submitted && phoneRef.invalid" class="invalid-feedback">
-      Valid phone number is required.
+    <div *ngIf="f.submitted && phoneRef.errors" class="invalid-feedback">
+      <div *ngIf="phoneRef.errors['required']">Phone number is required.</div>
+      <div *ngIf="phoneRef.errors['pattern']">Phone number must contain only digits and spaces.</div>
+      <div *ngIf="phoneRef.errors['minlength'] || phoneRef.errors['maxlength']">
+        Phone number must be exactly 11 digits.
+      </div>
     </div>
   </div>
 
@@ -45,8 +51,9 @@
       #emailRef="ngModel"
       [class.is-invalid]="f.submitted && emailRef.invalid"
     />
-    <div *ngIf="f.submitted && emailRef.invalid" class="invalid-feedback">
-      Valid email is required.
+    <div *ngIf="f.submitted && emailRef.errors" class="invalid-feedback">
+      <div *ngIf="emailRef.errors['required']">Email is required.</div>
+      <div *ngIf="emailRef.errors['email']">Email must be a valid email address.</div>
     </div>
   </div>
 

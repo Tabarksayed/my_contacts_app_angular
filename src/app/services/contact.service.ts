@@ -1,14 +1,12 @@
-// src/app/services/contact.service.ts
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
-// نوع بيانات جهة الاتصال
 export interface Contact {
   id: number;
   name: string;
   phone: string;
   email: string;
-  dateAdded: string; // ISO date string
+  dateAdded: string;
 }
 
 const STORAGE_KEY = 'my_contacts_app_data';
@@ -22,9 +20,8 @@ export class ContactService {
   private nextId: number;
 
   constructor() {
-    // حساب ال ID القادم تلقائي
     this.nextId = this.contactsSubject.value.length > 0
-      ? Math.max(...this.contactsSubject.value.map(c => c.id)) + 1
+      ? Math.max(...this.contactsSubject.value.map((c: Contact) => c.id)) + 1
       : 1;
   }
 
@@ -37,7 +34,6 @@ export class ContactService {
         return [];
       }
     }
-    // بيانات مبدئية (اختياري)
     return [
       { id: 1, name: 'Ahmed Ali', phone: '01234567890', email: 'ahmed@example.com', dateAdded: new Date().toISOString() },
       { id: 2, name: 'Sara Mona', phone: '01098765432', email: 'sara@example.com', dateAdded: new Date().toISOString() }
@@ -63,7 +59,7 @@ export class ContactService {
   }
 
   updateContact(updated: Contact) {
-    const updatedList = this.contactsSubject.value.map(c =>
+    const updatedList = this.contactsSubject.value.map((c: Contact) =>
       c.id === updated.id ? updated : c
     );
     this.contactsSubject.next(updatedList);
@@ -71,8 +67,15 @@ export class ContactService {
   }
 
   deleteContact(id: number) {
-    const filtered = this.contactsSubject.value.filter(c => c.id !== id);
+    const filtered = this.contactsSubject.value.filter((c: Contact) => c.id !== id);
     this.contactsSubject.next(filtered);
     this.saveContacts();
+  }
+
+  phoneExists(phone: string, excludeId?: number): boolean {
+    const cleanPhone = phone.replace(/\D/g, '');
+    return this.contactsSubject.value.some((c: Contact) =>
+      c.phone.replace(/\D/g, '') === cleanPhone && c.id !== excludeId
+    );
   }
 }

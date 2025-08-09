@@ -1,6 +1,8 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { Contact } from '../../models/contact.model';
+import Swal from 'sweetalert2';
+import { ContactService } from '../../services/contact.service';
 
 @Component({
   selector: 'app-contact-form',
@@ -12,6 +14,8 @@ export class ContactFormComponent implements OnChanges {
   @Output() cancel = new EventEmitter<void>();
 
   model = { name: '', phone: '', email: '' };
+
+  constructor(private contactService: ContactService) {}
 
   ngOnChanges(changes: SimpleChanges): void {
     if (this.editContact) {
@@ -27,6 +31,18 @@ export class ContactFormComponent implements OnChanges {
 
   onSubmit(form: NgForm) {
     if (form.invalid) return;
+
+    
+    if (this.contactService.phoneExists(this.model.phone, this.editContact?.id)) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Phone Number Exists',
+        text: 'This phone number is already in your contacts list.',
+        confirmButtonText: 'OK',
+      });
+      return;
+    }
+
     this.save.emit(this.model);
     form.resetForm();
   }

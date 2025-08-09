@@ -1,8 +1,8 @@
-// src/app/components/contact-list/contact-list.component.ts
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { Contact } from '../../models/contact.model';
 import { ContactService } from '../../services/contact.service';
 import Swal from 'sweetalert2';
+
 @Component({
   selector: 'app-contact-list',
   templateUrl: './contact-list.component.html',
@@ -13,18 +13,21 @@ export class ContactListComponent implements OnInit {
   editingContact: Contact | null = null;
   isFormOpen = false;
 
+  // لتخزين الكونتاكت اللي بنرفع له صورة
+  private currentContactForPhoto: Contact | null = null;
+
+  @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
+
   constructor(private contactService: ContactService) {}
 
   ngOnInit(): void {
     this.contactService.getContacts().subscribe(list => {
       this.contacts = list;
-      // for debug: console.log('contacts loaded', this.contacts);
     });
   }
 
   onSearch(value: string) {
     this.searchQuery = (value || '').toString();
-    // for debug: console.log('searchQuery', this.searchQuery, 'results', this.filteredContacts.length);
   }
 
   get filteredContacts(): Contact[] {
@@ -67,24 +70,47 @@ export class ContactListComponent implements OnInit {
     this.closeForm();
   }
 
-deleteContact(id: number) {
-  Swal.fire({
-    title: 'Are you sure?',
-    text: "You won't be able to revert this!",
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonText: 'Yes, delete it!',
-    cancelButtonText: 'Cancel',
-    reverseButtons: true
-  }).then((result) => {
-    if (result.isConfirmed) {
-      this.contactService.deleteContact(id);
-      Swal.fire(
-        'Deleted!',
-        'The contact has been deleted.',
-        'success'
-      );
+  deleteContact(id: number) {
+    Swal.fire({
+      title: 'Are you sure?',
+      text: "You won't be able to revert this!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, delete it!',
+      cancelButtonText: 'Cancel',
+      reverseButtons: true
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.contactService.deleteContact(id);
+        Swal.fire('Deleted!', 'The contact has been deleted.', 'success');
+      }
+    });
+  }
+
+  triggerFileInput(contact: Contact) {
+    this.currentContactForPhoto = contact;
+    this.fileInput.nativeElement.value = ''; // لإعادة التعيين لو رفع نفس الملف مرتين
+    this.fileInput.nativeElement.click();
+  }
+
+  onFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files[0] && this.currentContactForPhoto) {
+      const file = input.files[0];
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        // نحدث رابط الصورة في الكونتاكت
+        this.currentContactForPhoto!.photoUrl = reader.result as string;
+        this.contactService.updateContact(this.currentContactForPhoto!);
+        // نحدث القائمة محليًا
+        const index = this.contacts.findIndex(c => c.id === this.currentContactForPhoto!.id);
+        if (index > -1) {
+          this.contacts[index].photoUrl = this.currentContactForPhoto!.photoUrl;
+        }
+        this.currentContactForPhoto = null;
+      };
+      reader.readAsDataURL(file);
     }
-  });
-}
+  }
 }
